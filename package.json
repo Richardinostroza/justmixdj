@@ -1,0 +1,102 @@
+{
+  "name": "just-mix-dj",
+  "productName": "Just Mix DJ",
+  "version": "1.0.0",
+  "description": "Software de DJ: dos platos, mezclador, efectos, sampler y cualquier consola MIDI",
+  "main": "main.js",
+  "author": "Richard Inostroza",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.richardinostroza.justmixdj",
+    "productName": "Just Mix DJ",
+    "copyright": "© Richard Inostroza",
+    "files": [
+      "main.js",
+      "index.html",
+      "splash.html",
+      "package.json",
+      "icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.music",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Just-Mix-DJ-Mac.${ext}",
+      "icon": "icon.png"
+    },
+    "dmg": {
+      "title": "Just Mix DJ",
+      "background": "dmg-background.png",
+      "iconSize": 96,
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 140,
+          "y": 212
+        },
+        {
+          "x": 400,
+          "y": 212,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Just-Mix-DJ-Windows.${ext}",
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Just Mix DJ",
+      "installerSidebar": "installerSidebar.bmp",
+      "uninstallerSidebar": "installerSidebar.bmp",
+      "installerHeader": "installerHeader.bmp",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Audio",
+      "artifactName": "Just-Mix-DJ-Linux.${ext}",
+      "icon": "icon.png"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Richardinostroza/justmixdj.git"
+  }
+}

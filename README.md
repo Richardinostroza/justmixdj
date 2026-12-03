@@ -1,11 +1,15 @@
 # Just Mix DJ
 
-Software de DJ en el navegador: dos platos, mezclador, Beat FX, 3 efectos por plato, sampler, loops, hot cues, detección de BPM y tonalidad, Master Tempo y biblioteca con carpetas.
+Software de DJ: dos platos, mezclador, Beat FX, 3 efectos por plato, sampler, loops, hot cues, detección de BPM y tonalidad, Master Tempo, editor para cortar canciones y biblioteca con carpetas.
 
 Funciona con cualquier controlador MIDI (preset incluido para Pioneer DDJ-FLX4) y con MIDI Learn para asignar otros.
 
-## Uso
-Abre la página en **Chrome o Edge** en un ordenador, pulsa **Conectar consola** y acepta el permiso MIDI.
-Pulsa **Abrir carpeta** para cargar tu música, o **Probar con 2 canciones demo**.
+## Descargar la app
+Ve a **Releases** (a la derecha de esta página) y descarga:
+- **Mac** (Intel y Apple Silicon): `Just-Mix-DJ-Mac.dmg`
+- **Windows**: `Just-Mix-DJ-Windows.exe`
 
-Todo se procesa en tu navegador: tu música no se sube a ningún servidor.
+## Usar en el navegador
+https://richardinostroza.github.io/justmixdj/ — en Chrome o Edge, en un ordenador.
+
+Todo se procesa en tu ordenador: tu música no se sube a ningún servidor.
