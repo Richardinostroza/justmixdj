@@ -1,5 +1,8 @@
 // Just Mix DJ — app de escritorio (Electron)
-const { app, BrowserWindow, session, shell, Menu } = require('electron');
+const { app, BrowserWindow, session, shell, Menu, net } = require('electron');
+
+// La app carga la versión publicada (se actualiza sola); sin internet usa la copia incluida
+const WEB = 'https://richardinostroza.github.io/justmixdj/';
 const path = require('path');
 
 // El audio puede sonar sin tener que hacer clic antes en la ventana
@@ -32,14 +35,17 @@ function crearVentana() {
     show: false,
     webPreferences: { contextIsolation: true, sandbox: true }
   });
-  win.loadFile(path.join(__dirname, 'index.html'));
+  const local = () => win.loadFile(path.join(__dirname, 'index.html'));
+  let fallback = false;
+  win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => { if (isMain && !fallback) { fallback = true; local(); } });
+  if (net.isOnline()) win.loadURL(WEB, { extraHeaders: 'pragma: no-cache\n' }); else { fallback = true; local(); }
   win.once('ready-to-show', () => {
     // La pantalla de bienvenida se ve al menos 2 segundos
     setTimeout(() => { win.maximize(); win.show(); if (!splash.isDestroyed()) splash.close(); }, Math.max(0, 2000 - (Date.now() - t0)));
   });
   // Los enlaces externos se abren en el navegador, no dentro de la app
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:') && !url.startsWith(WEB)) { e.preventDefault(); shell.openExternal(url); } });
 }
 
 function crearMenu() {
