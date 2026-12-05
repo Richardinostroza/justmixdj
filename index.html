@@ -1002,7 +1002,7 @@ function flx4(){const m={},k=(s,n,ctl,d,inv)=>{m[s+':'+n]=inv?{ctl,d,inv:1}:{ctl
     [[0x0B,'play'],[0x0E,'brake'],[0x0C,'cue'],[0x48,'start'],[0x58,'sync'],[0x5C,'syncm'],[0x60,'trange'],[0x54,'pfl'],[0x68,'quant'],[0x36,'touch'],[0x67,'touch'],
      [0x10,'lin'],[0x11,'lout'],[0x4D,'b4x'],[0x50,'reloop'],[0x4C,'adjin'],[0x4E,'adjout'],[0x51,'callL'],[0x53,'callR'],[0x3E,'qjb'],[0x3D,'qjf'],
      [0x1B,'mhot'],[0x69,'mkb'],[0x1E,'mpf1'],[0x6B,'mpf2'],[0x20,'mjump'],[0x6D,'mloop'],[0x22,'msmp'],[0x6F,'mks']].forEach(([n,c])=>k(N,n,c,d));
-    k(C,0x00,'tempo',d,1);k(C,0x04,'trim',d);k(C,0x07,'hi',d);k(C,0x0B,'mid',d);k(C,0x0F,'low',d);k(C,0x13,'vol',d);k(C,0x21,'jog',d);k(C,0x22,'jog',d);k(C,0x23,'jog',d);k(C,0x29,'jogs',d);
+    k(C,0x00,'tempo',d);k(C,0x04,'trim',d);k(C,0x07,'hi',d);k(C,0x0B,'mid',d);k(C,0x0F,'low',d);k(C,0x13,'vol',d);k(C,0x21,'jog',d);k(C,0x22,'jog',d);k(C,0x23,'jog',d);k(C,0x29,'jogs',d);
     for(let i=0;i<8;i++){const j=i+1;k(P,i,'pad'+j,d);k(P,0x60+i,'bl'+j,d);k(P,0x20+i,'bj'+j,d);k(P,0x30+i,'sp'+j,d);k(P,0x40+i,'kb'+j,d);k(P,0x10+i,'pfa'+j,d);k(P,0x50+i,'pfb'+j,d);k(P,0x70+i,'ks'+j,d);
       k(PS,i,'padx'+j,d);k(PS,0x60+i,'bl'+j,d);if(i<6)k(PS,0x20+i,'bj'+j,d);k(PS,0x30+i,'spx'+j,d);k(PS,0x40+i,'kb'+j,d);k(PS,0x10+i,'pfa'+j,d);k(PS,0x50+i,'pfb'+j,d);k(PS,0x70+i,'ksx'+j,d)}
     k(PS,0x26,'bjm',d);k(PS,0x27,'bjp',d)}
@@ -1012,6 +1012,7 @@ function flx4(){const m={},k=(s,n,ctl,d,inv)=>{m[s+':'+n]=inv?{ctl,d,inv:1}:{ctl
   k(0x94,0x47,'fxon',0);k(0x95,0x47,'fxon',0);k(0x94,0x43,'fxoff',0);k(0x95,0x43,'fxoff',0);return m}
 const fxsw=[false,false];let libFocus='tracks';
 let maps;try{maps=JSON.parse(localStorage.getItem('justmix-maps-v4'))}catch(e){}if(!maps||typeof maps!=='object')maps=flx4();
+try{if(!localStorage.getItem('justmix-tempofix')){['176:0','177:0'].forEach(x=>{if(maps[x]&&maps[x].ctl==='tempo')delete maps[x].inv});localStorage.setItem('justmix-tempofix','1');localStorage.setItem('justmix-maps-v4',JSON.stringify(maps))}}catch(e){}
 const stat=t=>{$('#mstat').textContent=t;$('#tstat').textContent=t};
 const save=()=>{try{localStorage.setItem('justmix-maps-v4',JSON.stringify(maps))}catch(e){}renderMaps()};
 const msgTxt=key=>{const[s,n]=key.split(':').map(Number);return`${(s&0xF0)===0x90?'Nota':'CC'} ${n} · c${(s&15)+1}`};
