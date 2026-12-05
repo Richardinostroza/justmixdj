@@ -397,7 +397,7 @@ body.lk-eleg .looks .look.on,body.lk-eleg .skin.on{border-color:var(--amb)}
       <div class="tp" style="margin-top:6px"><button class="btn sm" id="copyM">Copiar mapeo</button><button class="btn sm" id="impM">Importar</button></div>
     </details>
 </section>
-    <section data-pane="keys" hidden><div class="cfgsec"><h3>TECLADO Y RATÓN</h3><p class="note">Teclado: plato 1 <kbd>Q</kbd> play · <kbd>W</kbd> cue · <kbd>A</kbd> sync · <kbd>1</kbd>–<kbd>4</kbd> pads · plato 2 <kbd>P</kbd> play · <kbd>O</kbd> cue · <kbd>L</kbd> sync · <kbd>7</kbd>–<kbd>0</kbd> pads · <kbd>F</kbd> Beat FX. Arrastra canciones de la lista a un plato. En modo SAMPLER, pulsa un pad vacío (● REC) mientras suena una canción: un toque corto graba los beats elegidos en «REC» del mezclador (8 por defecto), y si lo mantienes pulsado graba todo el tiempo que lo sostengas (o el loop activo); pulsa otra vez para dispararlo. SHIFT + pad en la consola, Mayús + clic o clic derecho lo borran. También puedes arrastrar un archivo de audio a un pad. Doble clic en una perilla la centra.</p></div>
+    <section data-pane="keys" hidden><div class="cfgsec"><h3>TECLADO Y RATÓN</h3><p class="note">Teclado: plato 1 <kbd>Q</kbd> play · <kbd>W</kbd> cue · <kbd>A</kbd> sync · <kbd>1</kbd>–<kbd>4</kbd> pads · plato 2 <kbd>P</kbd> play · <kbd>O</kbd> cue · <kbd>L</kbd> sync · <kbd>7</kbd>–<kbd>0</kbd> pads · <kbd>F</kbd> Beat FX. Arrastra canciones de la lista a un plato. En modo SAMPLER, pulsa un pad vacío (● REC) mientras suena una canción: en «REC» Manual empieza a grabar todo lo que suena y se para al pulsar el mismo pad otra vez (hasta 10 minutos); o elige 4–64 beats para que pare solo; pulsa otra vez para dispararlo. SHIFT + pad en la consola, Mayús + clic o clic derecho lo borran. También puedes arrastrar un archivo de audio a un pad. Doble clic en una perilla la centra.</p></div>
       <div class="cfgsec"><h3>DDJ-FLX4: FUNCIONES CON SHIFT</h3><p class="note">SHIFT+PLAY frena el disco · SHIFT+CUE vuelve al inicio · SHIFT+SYNC cambia el rango de tempo (±6/10/16/25%) · SHIFT+plato busca rápido · SHIFT+IN / SHIFT+OUT ajustan el loop con el plato · SHIFT+4 BEAT/EXIT hace reloop · CUE/LOOP CALL ◂ ▸ divide o duplica el loop (sin loop: hot cue anterior/siguiente); con SHIFT salta 32 beats · SHIFT+CUE de canal activa QUANTIZE · Pulsar BROWSE cambia entre carpetas y canciones; con SHIFT gira el zoom de la onda · SHIFT+pad borra el hot cue o para el sampler · Modos con SHIFT: KEYBOARD, PAD FX2 (roll), BEAT LOOP y KEY SHIFT · BEAT FX: selector de canal 1 / 2 / 1&2, SELECT cambia efecto (SHIFT: anterior), SHIFT+ON/OFF apaga todo.</p></div></section>
   </div>
 </div></div>
@@ -476,7 +476,7 @@ const fHTML=d=>`<div class="fcol" style="--dc:var(--d${d})"><b>CH ${d}</b><butto
 $('#rig').innerHTML=deckHTML(1)+`<section class="mixer">
  <div class="chs">${kHTML(1)}${fHTML(1)}${fHTML(2)}${kHTML(2)}</div>
  <div class="xf"><span>1</span><div class="w hf" data-ctl="xfader" data-d="0" data-def=".5" tabindex="0" role="slider" aria-label="Crossfader"><i></i></div><span>2</span></div>
- <div class="mrow">${knob('master',0,'MASTER',.8)}<div class="mvu" aria-label="Vúmetro master"><div class="meter"><i id="mL"></i></div><div class="meter"><i id="mR"></i></div></div>${knob('hpmix',0,'CUE/MST',0)}${knob('smpvol',0,'SAMPLER',.7)}<label class="slen">REC<select id="smpLen" aria-label="Duración de grabación del sampler"><option value="4">4 beats</option><option value="8">8 beats</option><option value="16">16 beats</option><option value="32">32 beats</option><option value="64">64 beats</option></select></label></div>
+ <div class="mrow">${knob('master',0,'MASTER',.8)}<div class="mvu" aria-label="Vúmetro master"><div class="meter"><i id="mL"></i></div><div class="meter"><i id="mR"></i></div></div>${knob('hpmix',0,'CUE/MST',0)}${knob('smpvol',0,'SAMPLER',.7)}<label class="slen">REC<select id="smpLen" aria-label="Duración de grabación del sampler"><option value="0">Manual</option><option value="4">4 beats</option><option value="8">8 beats</option><option value="16">16 beats</option><option value="32">32 beats</option><option value="64">64 beats</option></select></label></div>
  <div class="fx" style="--dc:var(--amb)"><div class="fxd"><button class="btn sm" data-ctl="fxbl" data-d="0" aria-label="Beat menor">◂</button><div class="fxs" id="fxs">ECHO · 1/2<small>BEAT FX → MASTER</small></div><button class="btn sm" data-ctl="fxbr" data-d="0" aria-label="Beat mayor">▸</button>${knob('fxlvl',0,'NIVEL',.5)}<button class="btn" data-ctl="fxon" data-d="0">ON</button></div>
   <div class="fxr"><div class="fxt">${FXN.map((n,i)=>`<button class="btn" data-fx="${i}">${n==='PING PONG'?'P.PONG':n}</button>`).join('')}</div><div class="grp"><button class="btn sm" data-ctl="fxt1" data-d="0">1</button><button class="btn sm" data-ctl="fxt2" data-d="0">2</button><button class="btn sm" data-ctl="fxtm" data-d="0">M</button></div></div></div>
  </section>`+deckHTML(2);
@@ -711,26 +711,32 @@ const smpDB=(()=>{let p=null;const open=()=>p||(p=new Promise((r,j)=>{const q=in
     load:async()=>{for(let i=0;i<8;i++){try{const v=await tx('readonly',st=>st.get(i));if(v&&v.ch&&v.ch.length){const b=ctx.createBuffer(v.ch.length,v.ch[0].length,v.sr);v.ch.forEach((c,k)=>b.copyToChannel(c,k));smp.bufs[i]=b;smp.names[i]=v.n||('S'+(i+1));smp.rates[i]=v.rt||1}}catch(e){}}smpUI()}}})();
 function smpUI(){[1,2].forEach(d=>decks[d]&&decks[d].mode==='smp'&&decks[d].labelPads())}
 function setSmp(i,b,n,rt=1){stopSmp(i);smp.bufs[i]=b;smp.names[i]=n;smp.rates[i]=rt;smpUI();if(b)smpDB.put(i,b,n,rt);else smpDB.del(i)}
-function playSmp(i){const b=smp.bufs[i];if(!b)return;stopSmp(i);const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=smp.rates[i]||1;s.connect(smp.gain);s.start();smp.srcs[i]=s;s.onended=()=>{if(smp.srcs[i]===s)smp.srcs[i]=null}}
+function smpOut(k){if(!k||!k.lo)return smp.gain;if(!smp.dg)smp.dg={};let g=smp.dg[k.d];if(!g){g=smp.dg[k.d]=ctx.createGain();g.gain.value=smp.gain.gain.value;g.connect(k.lo)}return g}
+function playSmp(i,k){const b=smp.bufs[i];if(!b)return;stopSmp(i);const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=smp.rates[i]||1;s.connect(smpOut(k));s.start();smp.srcs[i]=s;s.onended=()=>{if(smp.srcs[i]===s)smp.srcs[i]=null}}
 function stopSmp(i){const s=smp.srcs[i];if(s){s.onended=null;try{s.stop()}catch(e){}smp.srcs[i]=null}}
 function delSmp(i){if(!smp.bufs[i])return;setSmp(i,null,'');stat('Pad '+(i+1)+' del sampler borrado.')}
-let smpLen=(()=>{try{return +localStorage.getItem('justmix-smplen')||8}catch(e){return 8}})();const smpHold=[];
+let smpLen=(()=>{try{const v=localStorage.getItem('justmix-smplen2');return v==null?0:+v}catch(e){return 0}})();
+const smpRec={i:-1,chunks:[],len:0,node:null,mute:null,timer:0,t0:0};
+function startRec(i,k){if(smpRec.i>=0){const j=smpRec.i;finishRec(j);if(j===i)return}
+  ctx.resume();const n=ctx.createScriptProcessor(4096,2,2),m=ctx.createGain();m.gain.value=0;
+  Object.assign(smpRec,{i,chunks:[],len:0,node:n,mute:m,t0:performance.now()});
+  n.onaudioprocess=e=>{if(smpRec.node!==n)return;const L=e.inputBuffer.getChannelData(0),R=e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):L;smpRec.chunks.push([L.slice(),R.slice()]);smpRec.len+=L.length;if(smpRec.len>ctx.sampleRate*600)finishRec(i)};
+  lim.connect(n);n.connect(m);m.connect(ctx.destination);
+  $$(`.pad[data-ctl=sp${i+1}]`).forEach(b=>b.classList.add('recing'));
+  if(smpLen){const D=smpPick(k),bpm=D&&D.bpm?D.bpm*(D.eff?D.eff():1):120;smpRec.timer=setTimeout(()=>smpRec.i===i&&finishRec(i),smpLen*60000/bpm)}
+  stat(smpLen?`● Grabando ${smpLen} beats en el pad ${i+1}…`:`● Grabando en el pad ${i+1} todo lo que suena. Pulsa el mismo pad otra vez para parar.`)}
+function finishRec(i){if(smpRec.i!==i)return;const n=smpRec.node;clearTimeout(smpRec.timer);try{lim.disconnect(n)}catch(e){}try{n.disconnect();smpRec.mute.disconnect()}catch(e){}
+  const ch=smpRec.chunks,len=smpRec.len;Object.assign(smpRec,{i:-1,chunks:[],len:0,node:null,mute:null});
+  $$('.pad.recing').forEach(b=>b.dataset.ctl===('sp'+(i+1))&&b.classList.remove('recing'));
+  if(len<ctx.sampleRate*.2){stat('Grabación muy corta: no se guardó.');return}
+  const out=ctx.createBuffer(2,len,ctx.sampleRate),L=out.getChannelData(0),R=out.getChannelData(1);let o=0;for(const[a,b]of ch){L.set(a,o);R.set(b,o);o+=a.length}
+  const fade=Math.min(256,len>>2);for(const x of[L,R])for(let j=0;j<fade;j++){x[j]*=j/fade;x[len-1-j]*=j/fade}
+  const D=smpPick(null),nm=(D&&D.track?D.track.title:'GRABACIÓN').replace(/\s+/g,' ').slice(0,10).toUpperCase();
+  setSmp(i,out,nm,1);stat(`Guardado en el pad ${i+1}: ${(len/ctx.sampleRate).toFixed(1)} s. Púlsalo para dispararlo; SHIFT + pad lo borra.`)}
 function smpPick(k){const live=x=>x&&x.buf&&x.playing;return live(k)?k:live(decks[1])?decks[1]:live(decks[2])?decks[2]:(k&&k.buf?k:null)}
-function startRec(i,k){const D=smpPick(k);if(!D){stat('Pon a sonar una canción y pulsa un pad vacío (● REC) para grabar ese trozo en el sampler.');return}
-  const L=D.loop,per=D.per||.5,p=D.pos();let a=L.on&&L.b>L.a?L.a:(D.bpm?Math.max(0,D.g0+Math.floor((p-D.g0)/per+.02)*per):p);
-  smpHold[i]={D,a,t:performance.now(),loop:L.on&&L.b>L.a};$$(`.pad[data-ctl=sp${i+1}]`).forEach(b=>b.classList.add('recing'));
-  stat(`● Grabando en el pad ${i+1}… mantén pulsado para grabar más tiempo y suelta para terminar (toque corto = ${smpLen} beats).`)}
-function finishRec(i){const h=smpHold[i];smpHold[i]=null;$$('.pad.recing').forEach(b=>b.dataset.ctl===('sp'+(i+1))&&b.classList.remove('recing'));if(!h)return;
-  const D=h.D,L=D.loop,per=D.per||.5,held=(performance.now()-h.t)/1000;let a=h.a,e;
-  if(h.loop){e=L.b}else if(held<.45||!D.playing)e=a+smpLen*per;else{const p=D.pos();e=D.bpm?D.g0+Math.ceil((p-D.g0)/per-.02)*per:p;if(e<=a)e=a+smpLen*per;e=Math.max(e,a+per)}
-  e=Math.min(D.dur,e,a+90);const B=D.buf,sr=B.sampleRate,s0=Math.floor(a*sr),n=Math.max(1,Math.floor((e-a)*sr)),out=ctx.createBuffer(B.numberOfChannels,n,sr);
-  for(let c=0;c<B.numberOfChannels;c++)out.copyToChannel(B.getChannelData(c).subarray(s0,s0+n),c);
-  const fade=Math.min(256,n>>2);for(let c=0;c<out.numberOfChannels;c++){const x=out.getChannelData(c);for(let j=0;j<fade;j++){x[j]*=j/fade;x[n-1-j]*=j/fade}}
-  const nm=(D.track?D.track.title:'PLATO '+D.d).replace(/\s+/g,' ').slice(0,10).toUpperCase(),beats=Math.round((e-a)/per);
-  setSmp(i,out,nm,D.rate||1);stat(`Grabado en el pad ${i+1}: ${h.loop?'el loop':beats+' beats'} (${(e-a).toFixed(1)} s) de «${D.track?D.track.title:'plato '+D.d}». SHIFT + pad lo borra.`)}
 let smpTarget=0;async function fileSmp(i,f){try{const b=await ctx.decodeAudioData(await f.arrayBuffer());setSmp(i,b,f.name.replace(/\.[^.]+$/,'').slice(0,10).toUpperCase());stat('Sonido cargado en el pad '+(i+1)+'.')}catch(err){stat('No se pudo leer ese sonido.')}}
 $('#smpFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)fileSmp(smpTarget,f)});
-smpDB.load();{const q=$('#smpLen');q.value=smpLen;q.addEventListener('change',()=>{smpLen=+q.value;try{localStorage.setItem('justmix-smplen',smpLen)}catch(e){}stat('Sampler: un toque corto graba '+smpLen+' beats. Mantén el pad pulsado para grabar lo que quieras.')})}
+smpDB.load();{const q=$('#smpLen');q.value=smpLen;q.addEventListener('change',()=>{smpLen=+q.value;try{localStorage.setItem('justmix-smplen2',smpLen)}catch(e){}stat(smpLen?'Sampler: cada grabación dura '+smpLen+' beats y se para sola.':'Sampler manual: pulsa un pad vacío para empezar a grabar y el mismo pad otra vez para parar.')})}
 
 const decks={1:new Deck(1),2:new Deck(2)};addEventListener('beforeunload',()=>{decks[1].remember();decks[2].remember()});setInterval(()=>{decks[1].remember();decks[2].remember()},15000);window.__decks=true;if(acfg.out==='decks')setTimeout(route);
 const wEl=(c,d)=>$(`.w[data-ctl="${c}"][data-d="${d}"]`);
@@ -745,7 +751,7 @@ function setCtl(ctl,d,v){v=clamp(v,0,1);vals[ctl+d]=v;const el=wEl(ctl,d);if(el)
     case 'filter':setFilter(k,v);break;case 'vol':glide(k.vol.gain,v*v);break;
     case 'xfader':glide(decks[1].xf.gain,Math.min(1,Math.cos(v*Math.PI/2)*Math.SQRT2));glide(decks[2].xf.gain,Math.min(1,Math.sin(v*Math.PI/2)*Math.SQRT2));break;
     case 'master':glide(mGain.gain,v*1.2);break;case 'hpmix':glide(cueA.gain,Math.cos(v*Math.PI/2));glide(cueB.gain,Math.sin(v*Math.PI/2));break;
-    case 'smpvol':glide(smp.gain.gain,v*1.2);break;case 'fxlvl':fx.lvl=v;fxApply();break;case 'tempo':k.setRate(1+(v-.5)*2*k.range/100);break;
+    case 'smpvol':glide(smp.gain.gain,v*1.2);if(smp.dg)Object.values(smp.dg).forEach(g=>glide(g.gain,v*1.2));break;case 'fxlvl':fx.lvl=v;fxApply();break;case 'tempo':k.setRate(1+(v-.5)*2*k.range/100);break;
     case 'fa1':case 'fa2':case 'fa3':{const s=k.slots[+ctl[2]-1];s.amt=v;s.fx.set(s.on,v);break}}}
 $$('.w').forEach(el=>setCtl(el.dataset.ctl,+el.dataset.d,+el.dataset.def));
 let learn=false,armed=null;
@@ -763,7 +769,7 @@ function press(ctl,d,down,shift){const k=decks[d];const n=+ctl.replace(/\D/g,'')
   if(ctl==='cue'){down?k.cueDown():k.cueUp()}else if(ctl==='touch'){k.touch=down;$('.jog',k.el).classList.toggle('touch',down)}
   else if(/^pfa\d$/.test(ctl)){k.padFx(n-1,down);return}else if(/^pfb\d$/.test(ctl)){k.rollPad(n-1,down);return}
   else if(ctl==='fxsw1'||ctl==='fxsw2'){fxsw[ctl==='fxsw1'?0:1]=down;fx.target=fxsw[0]?1:fxsw[1]?2:'m';fxApply();return}
-  if(!down){if(/^sp\d$/.test(ctl)&&smpHold[n-1])finishRec(n-1);return}
+  if(!down)return;
   if(ctl==='play')k.toggle();else if(ctl==='sync')k.sync();
   else if(ctl==='pfl'){k.pflOn=!k.pflOn;glide(k.pfl.gain,k.pflOn?1:0)}
   else if(ctl==='load'){if(k.playing&&vals['vol'+d]>.05&&(d===1?vals.xfader0<.95:vals.xfader0>.05)){stat(`El plato ${d} está sonando: páralo o baja su fader antes de cargar.`);return}k.load(tracks[sel])}
@@ -778,7 +784,7 @@ function press(ctl,d,down,shift){const k=decks[d];const n=+ctl.replace(/\D/g,'')
   else if(ctl==='bpress'){libFocus=libFocus==='tracks'?'folders':'tracks';$('#folders').classList.toggle('focus',libFocus==='folders');$('#libScroll').classList.toggle('focus',libFocus==='tracks')}
   else if(ctl==='fxselp'){fx.type=(fx.type+FXN.length-1)%FXN.length;fxApply()}else if(ctl==='fxoff'){fx.on=false;fxApply();[1,2].forEach(x=>decks[x].slots.forEach(s=>{s.on=false;s.fx.set(false,s.amt)}))}
   else if(ctl==='mkb')k.setMode('kb');else if(ctl==='mpf1')k.setMode('pf1');else if(ctl==='mpf2')k.setMode('pf2');else if(ctl==='mks')k.setMode('ks');
-  else if(/^sp\d$/.test(ctl)){if(shift)delSmp(n-1);else if(smp.bufs[n-1])playSmp(n-1);else startRec(n-1,k)}
+  else if(/^sp\d$/.test(ctl)){if(shift)delSmp(n-1);else if(smpRec.i===n-1)finishRec(n-1);else if(smp.bufs[n-1])playSmp(n-1,k);else startRec(n-1,k)}
   else if(/^fx\d$/.test(ctl)){const s=k.slots[n-1];s.on=!s.on;s.fx.set(s.on,s.amt)}
   else if(ctl==='lin')k.loopIn();else if(ctl==='lout')k.loopOut();else if(ctl==='b4x')k.b4x();else if(ctl==='lhalf')k.resize(.5);else if(ctl==='ldbl')k.resize(2);
   else if(ctl==='mhot')k.setMode('hot');else if(ctl==='mloop')k.setMode('loop');else if(ctl==='mjump')k.setMode('jump');else if(ctl==='msmp')k.setMode('smp');
@@ -1093,7 +1099,7 @@ function frame(now){for(const d of [1,2]){const k=decks[d];k.drawZ();k.drawOv();
   if(mr)$('#rtime').textContent=fmt((performance.now()-rt0)/1000,0);lights(now);cutDraw();
   if(monDirty){monDirty=false;$('#mon').innerHTML=mon.map(t=>`<li>${t}</li>`).join('')}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__jm={midi:d=>onMidi({data:d}),decks,maps:()=>maps,fx,ui,readTags};
+window.__jm={ctx,lim,setSmp,midi:d=>onMidi({data:d}),decks,maps:()=>maps,fx,ui,readTags};
 }
 </script>
 </body></html>
