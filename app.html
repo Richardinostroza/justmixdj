@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0a0a"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Just Mix DJ"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Just Mix DJ</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path d='M22 72 V60 a38 38 0 0 1 76 0 V72' fill='none' stroke='%23ffa62b' stroke-width='10' stroke-linecap='round'/><rect x='12' y='64' width='24' height='40' rx='10' fill='%23eceae6'/><rect x='84' y='64' width='24' height='40' rx='10' fill='%23eceae6'/><rect x='44' y='74' width='6' height='20' rx='3' fill='%232f7dff'/><rect x='57' y='66' width='6' height='36' rx='3' fill='%23ffa62b'/><rect x='70' y='76' width='6' height='16' rx='3' fill='%232f7dff'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1103,4 +1104,5 @@ requestAnimationFrame(frame);
 window.__jm={ctx,lim,setSmp,midi:d=>onMidi({data:d}),decks,maps:()=>maps,fx,ui,readTags};
 }
 </script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:'&&!/Electron/i.test(navigator.userAgent))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body></html>
