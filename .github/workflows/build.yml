@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, windows-latest]
+        os: [macos-15-intel, windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -29,6 +29,7 @@ jobs:
           path: |
             dist/*.dmg
             dist/*.exe
+            dist/*.AppImage
 
   release:
     needs: build
@@ -47,6 +48,8 @@ jobs:
           fail_on_unmatched_files: false
           body: |
             **Descargar:**
-            - Mac (Intel y Apple Silicon): Just-Mix-DJ-Mac.dmg
-            - Windows: Just-Mix-DJ-Windows.exe
+            - Mac (macOS 11 o más nuevo, Intel y Apple Silicon): Just-Mix-DJ-Mac.dmg
+            - Windows 10 y 11: Just-Mix-DJ-Windows.exe
+            - Linux: Just-Mix-DJ-Linux.AppImage
+            - Celular y tablet: https://justmixdj.com/app.html
           files: out/*
