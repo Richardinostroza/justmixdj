@@ -1,7 +1,7 @@
 {
   "name": "just-mix-dj",
   "productName": "Just Mix DJ",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Software de DJ: dos platos, mezclador, efectos, sampler y cualquier consola MIDI",
   "main": "main.js",
   "author": "Richard Inostroza",
@@ -20,7 +20,7 @@
     "copyright": "© Richard Inostroza",
     "files": [
       "main.js",
-      "index.html",
+      "app.html",
       "splash.html",
       "package.json",
       "icon.png"
@@ -42,7 +42,11 @@
       "hardenedRuntime": false,
       "artifactName": "Just-Mix-DJ-Mac.${ext}",
       "icon": "icon.png",
-      "minimumSystemVersion": "11.0"
+      "minimumSystemVersion": "11.0",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Just Mix DJ usa el micrófono solo si eliges la entrada de micrófono en la configuración de audio.",
+        "NSAudioCaptureUsageDescription": "Just Mix DJ usa la entrada de audio solo si tú la eliges."
+      }
     },
     "dmg": {
       "title": "Just Mix DJ",
