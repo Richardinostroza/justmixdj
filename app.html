@@ -745,7 +745,7 @@ class Deck{
     b.classList.toggle('sf',m==='smp'&&!!smp.bufs[i-1]);b.textContent=m==='hot'?i:m==='loop'?LOOPL[i-1]:m==='jump'?jumpL(i-1,this.jm):m==='smp'?(smp.bufs[i-1]?smp.names[i-1]:'● REC'):m==='kb'?KBL[i-1]:m==='pf1'?PF1L[i-1]:m==='pf2'?'ROLL '+ROLLL[i-1]:KSL[i-1]})}
   curKey(){if(!this.key)return null;const sh=this.semi+(this.mt?0:12*Math.log2(this.rate));return{t:this.key.t+Math.round(sh),m:this.key.m}}
   async load(tr){if(!tr)return;this.pause();this.ttl.textContent=tr.title;this.sub.textContent='Analizando…';this.bv.textContent='—';
-    try{const buf=tr.buf||await decodeAny(tr.file);const bd=await bands(buf);if(tr.key==null){const qa=await quickAsync(buf);tr.key=qa.key||false}
+    try{const buf=tr.buf||await decodeAny(tr.file);const bd=await bands(buf);if(tr.key==null){quickAsync(buf).then(qa=>{tr.key=(qa&&qa.key)||false;if(this.track===tr){this.key=tr.key||null;try{this.fxBpm()}catch(e){}renderLib()}}).catch(()=>{})}
       this.remember();this.kill();this.buf=buf;this.bd=bd;this.track=tr;try{histAdd(tr,this.d)}catch(e){}this.off=0;this.cue=0;this.hot.fill(null);this.bend=0;this.loop={a:null,b:null,on:false};
       this.bpm=bd.beat?bd.beat.bpm:0;this.g0=bd.beat?bd.beat.g0:0;this.key=tr.key||null;tr.bpm=this.bpm;tr.dur=buf.duration;
       if(this.bpm){this.cue=this.g0;this.off=this.g0}
@@ -948,9 +948,9 @@ async function fromDrop(dt){const ents=[...(dt.items||[])].map(it=>it.webkitGetA
 let anW=null,anId=0;const anCb=new Map();
 function anWorker(){if(anW!==null)return anW;try{const src=['const clamp='+clamp.toString()+';','const KMAJ='+JSON.stringify(KMAJ)+',KMIN='+JSON.stringify(KMIN)+';',fft.toString(),detectKey.toString(),detect.toString(),
   'onmessage=e=>{const{id,ds,sr}=e.data;let r;try{const b=detect(ds,sr),k=detectKey(ds,sr);r={bpm:b?b.bpm:0,g0:b?b.g0:0,key:k}}catch(x){r={bpm:0,key:false}}postMessage({id,r})}'].join('\n');
-  anW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));anW.onmessage=e=>{const f=anCb.get(e.data.id);anCb.delete(e.data.id);f&&f(e.data.r)};anW.onerror=()=>{anW=false}}catch(e){anW=false}return anW}
+  anW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));anW.onmessage=e=>{const f=anCb.get(e.data.id);anCb.delete(e.data.id);f&&f(e.data.r)};anW.onerror=()=>{anW=false;anCb.forEach(f=>f(null));anCb.clear()}}catch(e){anW=false}return anW}
 function quickAsync(buf){const w=anWorker();if(!w)return Promise.resolve(quick(buf));const c=buf.getChannelData(0),c2=buf.numberOfChannels>1?buf.getChannelData(1):c,ds=new Float32Array(Math.floor(c.length/4));
-  for(let i=0;i<ds.length;i++)ds[i]=(c[i*4]+c2[i*4])/2;const id=++anId;return new Promise(r=>{anCb.set(id,r);w.postMessage({id,ds,sr:buf.sampleRate/4},[ds.buffer])})}
+  for(let i=0;i<ds.length;i++)ds[i]=(c[i*4]+c2[i*4])/2;const id=++anId;return new Promise(r=>{const done=x=>{clearTimeout(to);anCb.delete(id);r(x||{bpm:0,key:false})},to=setTimeout(()=>done(null),15000);anCb.set(id,done);try{w.postMessage({id,ds,sr:buf.sampleRate/4},[ds.buffer])}catch(e){done(null)}})}
 const playingAny=()=>[1,2].some(d=>decks[d]&&decks[d].playing);
 let libT=0;function libSoon(){if(libT)return;libT=setTimeout(()=>{libT=0;renderLib()},playingAny()?1500:250)}
 async function pump(){if(busy)return;busy=true;while(aq.length){const t=aq.shift();if(t.bpm!=null)continue;
