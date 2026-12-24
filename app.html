@@ -568,10 +568,11 @@ const acfg=Object.assign({out:'both',hw:'usb',inp:'none',dev:'',spk:'12',hp:'34'
 const extra=[];
 let hpMSD=null,hpEl=null,lastMc=2;
 const isFlx=l=>/flx|ddj|pioneer/i.test(l||'');
-function hpDevId(){if(typeof acfg==='undefined')return'';if(acfg.hpDev!=null&&acfg.hpDev!=='')return acfg.hpDev;const b=aDevs.find(x=>!isFlx(x.label)&&x.deviceId!=='default'&&/intern|integrad|built.?in|macbook|auricular|headphone|altavoces|speaker/i.test(x.label));return b?b.deviceId:''}
+function hpDevId(){if(typeof acfg==='undefined')return'';if(acfg.hpDev!=null&&acfg.hpDev!==''&&acfg.hpDev!==acfg.dev)return acfg.hpDev;const b=aDevs.find(x=>!isFlx(x.label)&&x.deviceId!=='default'&&/intern|integrad|built.?in|macbook|auricular|headphone|altavoces|speaker/i.test(x.label));return b?b.deviceId:''}
 function hpSplit(on){try{if(!on){if(hpEl){hpEl.pause()}return}
   if(!hpMSD){hpMSD=ctx.createMediaStreamDestination();hpEl=new Audio();hpEl.autoplay=true;hpEl.srcObject=hpMSD.stream}
-  cueOut.connect(hpMSD);const id=hpDevId();(hpEl.setSinkId?hpEl.setSinkId(id).catch(()=>{}):Promise.resolve()).then(()=>hpEl.play().catch(()=>{}))}catch(e){}}
+  const id=hpDevId(),lab=(aDevs.find(x=>x.deviceId===id)||{}).label||'';if(!id||id===acfg.dev||isFlx(lab)){hpEl&&hpEl.pause();return false}
+  cueOut.connect(hpMSD);(hpEl.setSinkId?hpEl.setSinkId(id).catch(()=>{}):Promise.resolve()).then(()=>hpEl.play().catch(()=>{}));return true}catch(e){return false}}
 const undo=[];
 function route(){hpSplit(false);try{lim.disconnect(ctx.destination)}catch(e){}try{cueOut.disconnect()}catch(e){}if(merger){try{merger.disconnect()}catch(e){}}extra.forEach(n=>{try{n.disconnect()}catch(e){}});extra.length=0;undo.splice(0).forEach(f=>{try{f()}catch(e){}});
   try{lim.disconnect()}catch(e){}lim.connect(cueB);lim.connect(spl);if(recDest)lim.connect(recDest);
@@ -586,7 +587,7 @@ function route(){hpSplit(false);try{lim.disconnect(ctx.destination)}catch(e){}tr
     if(acfg.out==='both'){const q=pr(acfg.hp);if(q[0]!==x)pair(cueOut,mg,q)}mg.connect(dst);merger=mg;four=true;
     if(o)o.textContent=`Altavoces en canales ${acfg.spk==='34'?'3 y 4':'1 y 2'}`+(acfg.out==='both'?`, audífonos en ${acfg.hp==='34'?'3 y 4':'1 y 2'}`:'')+'. Limitador activo.';return}
   dst.channelCount=Math.min(2,mc||2);lim.connect(dst);
-  if(acfg.out==='both'&&acfg.hw!=='int'){try{hpSplit(true);if(o)o.textContent=`Esta salida solo le da 2 canales a la app (informa ${mc}). Los altavoces salen por ella y los audífonos por «${devName(hpDevId())}». Puedes cambiar dónde salen los audífonos en la tabla.`}catch(e){}return}
+  if(acfg.out==='both'&&acfg.hw!=='int'){try{const okHp=hpSplit(true);if(o)o.textContent=okHp?`Esta salida solo le da 2 canales a la app. Los altavoces salen por ella y los audífonos por «${devName(hpDevId())}».`:`Tu DDJ-FLX4 solo le da 2 canales a la app, así que la pre-escucha (CUE) no puede salir por los audífonos de la consola. Haz el ajuste «Configurar altavoces → Cuadrafónico» en Configuración de Audio MIDI, o elige en la tabla otra salida para los audífonos (por ejemplo, la de tu Mac).`}catch(e){}return}
   if(o)o.textContent=acfg.out==='spk'?'Solo altavoces, salida estéreo con limitador.':acfg.hw==='int'?'Audio del ordenador (2 canales): para escuchar por audífonos aparte, elige «Tarjeta(s) de audio USB» con tu DDJ-FLX4, o «Divisor en Y».':'Esta salida solo tiene 2 canales. Elige tu DDJ-FLX4 (4 canales) en la tabla, o usa «Divisor en Y».'}
 const decks1=()=>{try{return decks[1]&&decks[1].vol}catch(e){return null}};
 route();
