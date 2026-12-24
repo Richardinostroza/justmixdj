@@ -929,17 +929,22 @@ async function decodeAny(file){const ab=await file.arrayBuffer(),n=(file.name||'
   const ext=(n.match(/\.([a-z0-9]+)$/)||[])[1]||'?';throw new Error(ext==='m4a'?'este .m4a parece ser ALAC (Apple Lossless), que la app no puede leer: conviértelo a MP3 o AAC':ext==='wma'?'WMA no es compatible: conviértelo a MP3':'el archivo está dañado o su formato no es compatible ('+ext+')')}
 async function restoreLib(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   const rows=await libDB.all();if(!rows||!rows.length)return;const add=[];
-  for(const v of rows){if(!v||!v.blob)continue;const f=v.blob instanceof File?v.blob:new File([v.blob],v.fname,{lastModified:v.lm});
+  for(const v of rows){if(v&&(/^\._/.test(v.fname||'')||(v.blob&&v.blob.size<10000))){try{await libDB.del({path:v.path,file:{name:v.fname,size:v.blob?v.blob.size:0}})}catch(e){}}}
+  for(const v of rows){if(!v||!v.blob||/^\._/.test(v.fname||'')||v.blob.size<10000)continue;const f=v.blob instanceof File?v.blob:new File([v.blob],v.fname,{lastModified:v.lm});
     if(tracks.some(t=>t.file.name===f.name&&t.file.size===f.size&&t.path===v.path))continue;
     add.push({name:v.name,artist:v.artist,title:v.title,art:v.art,path:v.path,file:f,bpm:v.bpm,key:v.key,dur:v.dur,bad:v.bad,tagged:v.tagged,saved:1})}
   tracks.push(...add);aq.push(...add.filter(t=>t.bpm==null));renderFolders();renderLib();pump();if(add.length)stat('Biblioteca recuperada: '+add.length+' canciones guardadas.')}
-function addFiles(list){const add=[];for(const f of list){if(!(AUD.test(f.name)||/^audio\//.test(f.type)))continue;
+function addFiles(list){const add=[];let skip=0;for(const f of list){const rp0=f.webkitRelativePath||f.name;
+    // los USB formateados en FAT/exFAT guardan copias ocultas «._cancion.mp3» que no son audio: se ignoran
+    if(/(^|\/)\.|(^|\/)(__MACOSX|\.Trashes|\.Spotlight-V100|\.fseventsd|System Volume Information)\//.test(rp0)||f.size<10000){if(AUD.test(f.name))skip++;continue}
+    if(/\.m4p$/i.test(f.name)){skip++;continue}
+    if(!(AUD.test(f.name)||/^audio\//.test(f.type)))continue;
     const rp=f._path!=null?f._path+f.name:(f.webkitRelativePath||f.name),path=rp.includes('/')?rp.slice(0,rp.lastIndexOf('/')):'';
     if(tracks.some(t=>t.file.name===f.name&&t.file.size===f.size&&t.path===path))continue;
     const base=f.name.replace(/\.[^.]+$/,'').replace(/_/g,' '),dash=base.indexOf(' - ');
     const t={name:base,artist:dash>0?base.slice(0,dash).trim():'',title:dash>0?base.slice(dash+3).trim():base,path,file:f,bpm:null,key:null,dur:null};add.push(t)}
   tracks.push(...add);aq.push(...add);add.forEach(t=>libDB.put(t));renderFolders();renderLib();pump();
-  if(add.length)stat(add.length+' canciones añadidas y guardadas en tu biblioteca. Analizando BPM y tonalidad…');return add}
+  if(add.length||skip)stat(add.length+' canciones añadidas y guardadas en tu biblioteca'+(skip?` (se ignoraron ${skip} archivos ocultos del USB o protegidos de Apple Music)`:'')+'. Analizando BPM y tonalidad…');return add}
 async function fromDrop(dt){const ents=[...(dt.items||[])].map(it=>it.webkitGetAsEntry&&it.webkitGetAsEntry()).filter(Boolean);
   if(!ents.length||ents.every(e=>e.isFile))return addFiles(dt.files);const out=[];
   const walk=(e,p)=>new Promise(res=>{if(e.isFile)e.file(f=>{f._path=p;out.push(f);res()},()=>res());else if(e.isDirectory){const r=e.createReader(),all=[];const rd=()=>r.readEntries(async es=>{if(es.length){all.push(...es);rd()}else{for(const c of all)await walk(c,p+e.name+'/');res()}},()=>res());rd()}else res()});
