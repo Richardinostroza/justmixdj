@@ -48,7 +48,8 @@
       "extendInfo": {
         "NSMicrophoneUsageDescription": "Just Mix DJ usa el micrófono solo si eliges la entrada de micrófono en la configuración de audio.",
         "NSAudioCaptureUsageDescription": "Just Mix DJ usa la entrada de audio solo si tú la eliges."
-      }
+      },
+      "x64ArchFiles": "**/node_modules/audify/**"
     },
     "dmg": {
       "title": "Just Mix DJ",
@@ -103,7 +104,8 @@
     },
     "asarUnpack": [
       "node_modules/audify/**"
-    ]
+    ],
+    "npmRebuild": false
   },
   "repository": {
     "type": "git",
