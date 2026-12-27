@@ -22,6 +22,20 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      # Mac: une las versiones Intel y Apple Silicon del motor de audífonos en un solo archivo
+      - if: runner.os == 'macOS'
+        run: |
+          V=$(node -p "require('./node_modules/audify/package.json').version")
+          R=node_modules/audify/build/Release
+          for a in x64 arm64; do
+            mkdir -p /tmp/audify-$a
+            curl -fsSL "https://github.com/almoghamdani/audify/releases/download/v$V/audify-v$V-napi-v10-darwin-$a.tar.gz" | tar xz -C /tmp/audify-$a
+          done
+          rm -rf $R && mkdir -p $R
+          for f in $(ls /tmp/audify-x64/build/Release); do
+            lipo -create /tmp/audify-x64/build/Release/$f /tmp/audify-arm64/build/Release/$f -output $R/$f
+          done
+          lipo -info $R/audify.node
       - run: npx electron-builder --publish never
       - uses: actions/upload-artifact@v4
         with:
