@@ -1,7 +1,7 @@
 {
   "name": "just-mix-dj",
   "productName": "Just Mix DJ",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Software de DJ: dos platos, mezclador, efectos, sampler y cualquier consola MIDI",
   "main": "main.js",
   "author": "Richard Inostroza",
@@ -20,6 +20,8 @@
     "copyright": "© Richard Inostroza",
     "files": [
       "main.js",
+      "preload.js",
+      "cue-nativo.js",
       "app.html",
       "splash.html",
       "package.json",
@@ -98,10 +100,16 @@
       "category": "Audio",
       "artifactName": "Just-Mix-DJ-Linux.${ext}",
       "icon": "icon.png"
-    }
+    },
+    "asarUnpack": [
+      "node_modules/audify/**"
+    ]
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/Richardinostroza/justmixdj.git"
+  },
+  "dependencies": {
+    "audify": "^1.10.1"
   }
 }

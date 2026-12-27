@@ -573,8 +573,24 @@ function hpSplit(on){try{if(!on){if(hpEl){hpEl.pause()}return}
   if(!hpMSD){hpMSD=ctx.createMediaStreamDestination();hpEl=new Audio();hpEl.autoplay=true;hpEl.srcObject=hpMSD.stream}
   const id=hpDevId(),lab=(aDevs.find(x=>x.deviceId===id)||{}).label||'';if(!id||id===acfg.dev||isFlx(lab)){hpEl&&hpEl.pause();return false}
   cueOut.connect(hpMSD);(hpEl.setSinkId?hpEl.setSinkId(id).catch(()=>{}):Promise.resolve()).then(()=>hpEl.play().catch(()=>{}));return true}catch(e){return false}}
+/* motor propio de audífonos (solo en la app de escritorio): manda la pre-escucha a PHONES (canales 3-4) de la consola */
+const NAT=window.jmNative||null;let natOn=false,natNode=null,natPort=null,natBusy=null,natMsg='',natR=null,natRelay=false;
+const TAP="class T extends AudioWorkletProcessor{constructor(){super();this.p=null;this.b=new Float32Array(512);this.i=0;this.port.onmessage=e=>{if(e.ports&&e.ports[0])this.p=e.ports[0];else if(e.data==='relay')this.p=this.port;else if(e.data==='stop')this.p=null}}process(inp){const o=this.p;if(!o)return true;const x=inp[0],L=x&&x[0],R=x&&(x[1]||x[0]),n=L?L.length:128;for(let k=0;k<n;k++){this.b[this.i++]=L?L[k]:0;this.b[this.i++]=R?R[k]:0;if(this.i>=this.b.length){o.postMessage(this.b);this.b=new Float32Array(512);this.i=0}}return true}}registerProcessor('jm-tap',T)";
+const natFlx=()=>{try{return isFlx(devName(acfg.dev))}catch(e){return false}};
+function natGetPort(){return new Promise(res=>{const h=e=>{if(e.source===window&&e.data&&e.data.jmCuePort&&e.ports&&e.ports[0]){window.removeEventListener('message',h);res(e.ports[0])}};window.addEventListener('message',h);try{NAT.cuePort()}catch(e){res(null)}setTimeout(()=>{window.removeEventListener('message',h);res(null)},2500)})}
+async function natStart(){if(!NAT)return false;if(natOn){try{cueOut.connect(natNode)}catch(e){}return true}if(natBusy)return natBusy;
+  natBusy=(async()=>{try{const r=await NAT.cueOpen({match:'flx|ddj',first:2,src:ctx.sampleRate});natR=r;
+    if(!r||!r.ok){natMsg=(r&&r.why)||'';return false}
+    if(!natNode){await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([TAP],{type:'text/javascript'})));natNode=new AudioWorkletNode(ctx,'jm-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:2,channelCountMode:'explicit',channelInterpretation:'speakers'});const z=ctx.createGain();z.gain.value=0;natNode.connect(z).connect(ctx.destination)}
+    const port=await natGetPort();if(!port){natMsg='No se pudo conectar con el motor de audífonos.';NAT.cueClose();return false}
+    natRelay=false;try{natNode.port.postMessage({p:1},[port])}catch(e){natRelay=true;natPort=port;natNode.port.onmessage=ev=>natPort&&natPort.postMessage(ev.data);natNode.port.postMessage('relay')}
+    cueOut.connect(natNode);natOn=true;natMsg='';
+    setTimeout(async()=>{try{const i=await NAT.cueInfo();if(natOn&&i&&!i.rx&&!natRelay){const p2=await natGetPort();if(p2){natRelay=true;natPort=p2;natNode.port.onmessage=ev=>natPort&&natPort.postMessage(ev.data);natNode.port.postMessage('relay')}}}catch(e){}},1500);
+    return true}catch(e){natMsg=String(e&&e.message||e);try{NAT.cueClose()}catch(_){}return false}finally{natBusy=null}})();return natBusy}
+function natStop(){if(!natOn)return;natOn=false;try{natNode.port.postMessage('stop')}catch(e){}try{cueOut.disconnect(natNode)}catch(e){}natPort=null;try{NAT.cueClose()}catch(e){}}
 const undo=[];
-function route(){hpSplit(false);try{lim.disconnect(ctx.destination)}catch(e){}try{cueOut.disconnect()}catch(e){}if(merger){try{merger.disconnect()}catch(e){}}extra.forEach(n=>{try{n.disconnect()}catch(e){}});extra.length=0;undo.splice(0).forEach(f=>{try{f()}catch(e){}});
+function route(){route.want=false;route0();if(!route.want)natStop()}
+function route0(){hpSplit(false);if(natOn)try{cueOut.disconnect(natNode)}catch(e){}try{lim.disconnect(ctx.destination)}catch(e){}try{cueOut.disconnect()}catch(e){}if(merger){try{merger.disconnect()}catch(e){}}extra.forEach(n=>{try{n.disconnect()}catch(e){}});extra.length=0;undo.splice(0).forEach(f=>{try{f()}catch(e){}});
   try{lim.disconnect()}catch(e){}lim.connect(cueB);lim.connect(spl);if(recDest)lim.connect(recDest);
   const dst=ctx.destination,mc=(lastMc=dst.maxChannelCount),pr=v=>v==='34'?[2,3]:[0,1],o=$('#out');four=false;merger=null;
   const disc=()=>{dst.channelCount=mc>=4?4:2;dst.channelCountMode='explicit';dst.channelInterpretation='discrete'},pair=(src,mg,[x,y])=>{const sp=ctx.createChannelSplitter(2);extra.push(sp);src.connect(sp);undo.push(()=>src.disconnect(sp));sp.connect(mg,0,x);sp.connect(mg,1,y)};
@@ -587,8 +603,13 @@ function route(){hpSplit(false);try{lim.disconnect(ctx.destination)}catch(e){}tr
     if(acfg.out==='both'){const q=pr(acfg.hp);if(q[0]!==x)pair(cueOut,mg,q)}mg.connect(dst);merger=mg;four=true;
     if(o)o.textContent=`Altavoces en canales ${acfg.spk==='34'?'3 y 4':'1 y 2'}`+(acfg.out==='both'?`, audífonos en ${acfg.hp==='34'?'3 y 4':'1 y 2'}`:'')+'. Limitador activo.';return}
   dst.channelCount=Math.min(2,mc||2);lim.connect(dst);
+  if(acfg.out==='both'&&acfg.hw!=='int'&&NAT&&natFlx()){route.want=true;if(o)o.textContent='Conectando los audífonos de la consola…';const gen=++route.gen;natStart().then(ok=>{if(gen!==route.gen)return;const oo=$('#out');
+      if(ok){if(oo)oo.textContent=`Altavoces por MASTER (canales 1 y 2) y audífonos por PHONES (canales 3 y 4) con el motor de audio de Just Mix DJ.`}
+      else{const okHp=hpSplit(true);if(oo)oo.textContent=(okHp?`Los audífonos salen por «${devName(hpDevId())}».`:'La pre-escucha (CUE) no puede salir por los audífonos de la consola.')+(natMsg?' Motivo: '+natMsg:'')}
+      try{audUI()}catch(e){}});return}
   if(acfg.out==='both'&&acfg.hw!=='int'){try{const okHp=hpSplit(true);if(o)o.textContent=okHp?`Esta salida solo le da 2 canales a la app. Los altavoces salen por ella y los audífonos por «${devName(hpDevId())}».`:`Tu DDJ-FLX4 solo le da 2 canales a la app, así que la pre-escucha (CUE) no puede salir por los audífonos de la consola. Haz el ajuste «Configurar altavoces → Cuadrafónico» en Configuración de Audio MIDI, o elige en la tabla otra salida para los audífonos (por ejemplo, la de tu Mac).`}catch(e){}return}
   if(o)o.textContent=acfg.out==='spk'?'Solo altavoces, salida estéreo con limitador.':acfg.hw==='int'?'Audio del ordenador (2 canales): para escuchar por audífonos aparte, elige «Tarjeta(s) de audio USB» con tu DDJ-FLX4, o «Divisor en Y».':'Esta salida solo tiene 2 canales. Elige tu DDJ-FLX4 (4 canales) en la tabla, o usa «Divisor en Y».'}
+route.gen=0;
 const decks1=()=>{try{return decks[1]&&decks[1].vol}catch(e){return null}};
 route();
 const db=x=>Math.pow(10,x/20),eqDb=v=>v<.5?-26*(1-v/.5):6*(v-.5)/.5,trimDb=v=>v<.5?-24*(1-v/.5):9*(v-.5)/.5;
@@ -1135,7 +1156,7 @@ function audUI(){$$('#aOut [data-o]').forEach(b=>b.classList.toggle('on',b.datas
   $('#aPre').value=acfg.pre||'custom';const dn=acfg.hw==='int'?'Audio del ordenador':null,dv=dn?`<span>${dn}</span>`:devSel(),txt=`<span class="adn">${esc(dn||devName(acfg.dev))}</span>`,x='';
   let r='';if(acfg.hw==='y')r=`<tr><td>Master (mono)</td><td>${dv}</td><td>chan 1 (izq.)</td>${x}</tr>`+(acfg.out==='spk'?'':`<tr><td>Audífonos (mono)</td><td>${txt}</td><td>chan 2 (der.)</td>${x}</tr>`);
   else if(acfg.out==='decks')r=`<tr><td>Plato 1</td><td>${dv}</td><td>chan 1 &amp; 2</td>${x}</tr><tr><td>Plato 2</td><td>${txt}</td><td>chan 3 &amp; 4</td>${x}</tr>`;
-  else r=`<tr><td>Altavoces</td><td>${dv}</td><td>${acfg.hw==='int'?'chan 1 &amp; 2':chSel('aSpk',acfg.spk)}</td>${x}</tr>`+(acfg.out==='both'?(acfg.hw!=='int'&&lastMc<4?`<tr><td>Audífonos</td><td>${hpSel()}</td><td>2 canales: salida aparte</td>${x}</tr>`:`<tr><td>Audífonos</td><td>${txt}</td><td>${acfg.hw==='int'?'—':chSel('aHp',acfg.hp)}</td>${x}</tr>`):'')+`<tr><td colspan="3" class="ax" style="text-align:left;width:auto">La salida elegida le da <b>${lastMc}</b> canales a la app${lastMc>=4?' (altavoces 1-2 y audífonos 3-4).':'.'}</td></tr>`;
+  else r=`<tr><td>Altavoces</td><td>${dv}</td><td>${acfg.hw==='int'?'chan 1 &amp; 2':chSel('aSpk',acfg.spk)}</td>${x}</tr>`+(acfg.out==='both'?(acfg.hw!=='int'&&lastMc<4&&natOn?`<tr><td>Audífonos</td><td>${esc((natR&&natR.dev)||'DDJ-FLX4')} · PHONES</td><td>chan 3 &amp; 4 <span class="ax">(motor propio)</span></td>${x}</tr>`:acfg.hw!=='int'&&lastMc<4?`<tr><td>Audífonos</td><td>${hpSel()}</td><td>2 canales: salida aparte</td>${x}</tr>`:`<tr><td>Audífonos</td><td>${txt}</td><td>${acfg.hw==='int'?'—':chSel('aHp',acfg.hp)}</td>${x}</tr>`):'')+`<tr><td colspan="3" class="ax" style="text-align:left;width:auto">La salida elegida le da <b>${lastMc}</b> canales a la app${lastMc>=4?' (altavoces 1-2 y audífonos 3-4).':natOn?'; los audífonos salen por el motor de audio de Just Mix DJ.':'.'}</td></tr>`;
   $('#aRows').innerHTML=r;const sel=$('#aDev');if(sel){sel.value=acfg.dev;if(sel.selectedIndex<0)sel.selectedIndex=0}}
 $('#aRows').addEventListener('change',e=>{if(e.target.id==='aDev')acfg.dev=e.target.value;if(e.target.id==='aSpk')acfg.spk=e.target.value;if(e.target.id==='aHp')acfg.hp=e.target.value;if(e.target.id==='aHpDev')acfg.hpDev=e.target.value;acfg.pre='custom';audUI();applyAudio(true)});
 $('#aOut').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){acfg.out=b.dataset.o;acfg.pre='custom';audUI();applyAudio(true)}});
@@ -1271,7 +1292,7 @@ function frame(now){fN++;const dt=fLast?now-fLast:16;fLast=now;fAvg=fAvg*.95+Mat
   if(mr)$('#rtime').textContent=fmt((performance.now()-rt0)/1000,0);lights(now);cutDraw();
   if(monDirty&&!$('#midim').hidden){monDirty=false;$('#mon').innerHTML=mon.map(t=>`<li>${t}</li>`).join('')}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__jm={ctx,lim,setSmp,cueOut,midi:d=>onMidi({data:d}),decks,maps:()=>maps,fx,ui,readTags};
+window.__jm={nat:()=>({natOn,natRelay,natMsg,natR,lastMc,out:($('#out')||{}).textContent}),aDevs:()=>aDevs,acfg,route,ctx,lim,setSmp,cueOut,midi:d=>onMidi({data:d}),decks,maps:()=>maps,fx,ui,readTags};
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:'&&!/Electron/i.test(navigator.userAgent))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
