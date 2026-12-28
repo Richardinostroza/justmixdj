@@ -25,7 +25,8 @@
       "app.html",
       "splash.html",
       "package.json",
-      "icon.png"
+      "icon.png",
+      "!node_modules/audify/{src,vendor,CMakeLists.txt,binding.gyp,README.md,tsconfig.json}{,/**}"
     ],
     "directories": {
       "output": "dist"
@@ -103,9 +104,12 @@
       "icon": "icon.png"
     },
     "asarUnpack": [
-      "node_modules/audify/**"
+      "node_modules/audify/build/Release/**"
     ],
-    "npmRebuild": false
+    "npmRebuild": false,
+    "asar": {
+      "smartUnpack": false
+    }
   },
   "repository": {
     "type": "git",
